@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdf3e1">
+  <meta name="robots" content="noindex">
+  <title>ESP32-S3 Course — PC17</title>
+  <link rel="icon" href="assets/pc17-logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="strings/en.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+  <link rel="stylesheet" href="css/bench.css">
+  <script type="module" src="js/bench.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lesson" data-t="nav.skip">Skip to the lesson</a>
+
+  <header class="topbar" id="top">
+    <a class="brand pill" href="#hero">
+      <img src="assets/pc17-logo.svg" alt="" width="26" height="26">
+      <span data-t="nav.brand">ESP32-S3 Course</span>
+    </a>
+    <nav class="nav pill" aria-label="Sections" id="nav">
+      <a href="#hero" data-t="nav.board">Board</a>
+      <a href="#course" data-t="nav.course">Course</a>
+      <a href="#missions" data-t="nav.missions">Missions</a>
+      <a href="#bench" data-t="nav.bench">Bench</a>
+      <a href="#lesson" data-t="nav.lesson">Lesson</a>
+      <a href="#quiz" data-t="nav.quiz">Quiz</a>
+      <a href="#compare" data-t="nav.compare">Compare</a>
+    </nav>
+    <button class="menu-btn pill" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav">
+      <span class="menu-btn__icon" aria-hidden="true"></span><span data-t="nav.menu">Menu</span>
+    </button>
+  </header>
+
+  <!-- HERO / 3D STAGE -->
+  <section class="stage" id="hero" aria-label="Interactive 3D model of the ESP32-S3 board">
+    <div class="stage__bg" aria-hidden="true"></div>
+    <div class="viewer" id="viewer"></div>
+    <div class="markers" id="markers" hidden></div>
+
+    <div class="info card" id="info">
+      <p class="kicker" data-t="hero.kicker">PC17 · PassCool_17</p>
+      <button class="info__toggle" type="button" id="info-toggle" aria-expanded="true" data-t-aria="hero.toggle" aria-label="Show or hide the introduction" aria-controls="info"><span aria-hidden="true">▾</span></button>
+      <h1 data-t="hero.title">ESP32-S3 DevKitC-1</h1>
+      <p class="info__sub" data-t="hero.subtitle">The board in your hands: ESP32-S3 N16R8</p>
+      <p class="info__text" data-t="hero.text"></p>
+      <div class="info__actions">
+        <a class="btn btn--dark" href="#missions"><span class="ico ico--flag" aria-hidden="true"></span><span data-t="hero.cta.missions">Start the missions</span></a>
+        <span class="btn btn--paper btn--static"><span class="dot" aria-hidden="true"></span><span data-t="hero.cta.level">Beginner</span></span>
+      </div>
+    </div>
+
+    <aside class="panel card partcard" id="partcard" hidden aria-live="polite">
+      <button class="panel__close" type="button" data-action="close-part" aria-label="Close">×</button>
+      <h2 class="panel__title" id="partcard-title"></h2>
+      <p id="partcard-desc"></p>
+    </aside>
+
+    <aside class="panel card quizpanel" id="quizpanel" hidden aria-live="polite">
+      <p class="kicker"><span data-t="quiz.title">Find the part</span> · <span id="quiz-progress"></span></p>
+      <h2 class="panel__title" id="quiz-question"></h2>
+      <p class="quizpanel__feedback" id="quiz-feedback"></p>
+      <div class="panel__actions" id="quiz-actions">
+        <button class="btn btn--paper btn--sm" type="button" data-action="quiz-hint" data-t="quiz.hint">Hint</button>
+        <button class="btn btn--paper btn--sm" type="button" data-action="quiz-skip" data-t="quiz.skip">Skip</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="quiz-exit" data-t="quiz.exit">Exit quiz</button>
+      </div>
+      <div class="panel__actions" id="quiz-done" hidden>
+        <button class="btn btn--teal btn--sm" type="button" data-action="quiz-again" data-t="quiz.done.again">Play again</button>
+        <button class="btn btn--paper btn--sm" type="button" data-action="quiz-exit" data-t="quiz.done.close">Back to the board</button>
+      </div>
+    </aside>
+
+    <aside class="panel card asmpanel" id="asmpanel" hidden aria-live="polite">
+      <p class="kicker" data-t="asm.title">Take it apart, put it back</p>
+      <p class="asmpanel__progress" id="asm-progress"></p>
+      <p class="asmpanel__msg" id="asm-msg" data-t="asm.intro"></p>
+      <div class="tray" id="tray" role="list" aria-label="Parts tray"></div>
+      <div class="panel__actions">
+        <button class="btn btn--paper btn--sm" type="button" data-action="asm-reset" data-t="asm.reset">Take apart again</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="asm-exit" data-t="asm.exit">Exit</button>
+      </div>
+    </aside>
+
+    <div class="loader" id="loader" role="status"><span class="loader__dot"></span><span data-t="hero.loading">Building the board…</span></div>
+    <p class="hint" id="hint" data-t="hero.hint.desktop">Drag to rotate · scroll to zoom</p>
+
+    <div class="dock" id="dock">
+      <div class="toolbar pill" role="toolbar" aria-label="View controls">
+        <div class="seg" role="group" aria-label="Camera view">
+          <button type="button" class="seg__btn" data-view="iso" aria-pressed="true" data-t="view.iso">3/4</button>
+          <button type="button" class="seg__btn" data-view="top" aria-pressed="false" data-t="view.top">Top</button>
+          <button type="button" class="seg__btn" data-view="bottom" aria-pressed="false" data-t="view.bottom">Bottom</button>
+          <button type="button" class="seg__btn" data-view="front" aria-pressed="false" data-t="view.front">Front</button>
+        </div>
+        <span class="toolbar__sep" aria-hidden="true"></span>
+        <button type="button" class="tgl" data-action="toggle-rotate" aria-pressed="false"><span class="ico ico--rotate" aria-hidden="true"></span><span data-t="view.rotate">Rotate</span></button>
+        <button type="button" class="tgl" data-action="toggle-labels" aria-pressed="false"><span class="ico ico--tag" aria-hidden="true"></span><span data-t="view.labels">Labels</span></button>
+      </div>
+      <div class="toolbar pill toolbar--cta">
+        <button type="button" class="btn btn--paper btn--sm" data-action="quiz-start" aria-pressed="false"><span class="ico ico--target" aria-hidden="true"></span><span data-t="view.quiz">Find the part</span></button>
+        <button type="button" class="btn btn--teal btn--sm" data-action="asm-start" aria-pressed="false"><span class="ico ico--chip" aria-hidden="true"></span><span data-t="view.assemble">Assemble it</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- START HERE -->
+  <section class="section start" id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="start-title" data-t="start.title"></h2>
+        <p class="lead" data-t="start.text"></p>
+      </header>
+      <div class="cards4" id="start-cards"></div>
+    </div>
+  </section>
+
+  <!-- COURSE -->
+  <section class="section course" id="course" aria-labelledby="course-title">
+    <div class="wrap">
+      <div class="course__box card">
+        <div class="course__intro">
+          <p class="kicker" data-t="course.kicker"></p>
+          <h2 id="course-title" data-t="course.title"></h2>
+          <p class="lead" data-t="course.text"></p>
+          <a class="btn btn--teal" href="#missions"><span data-t="course.cta"></span> <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="months" id="months"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSIONS -->
+  <section class="section missions" id="missions" aria-labelledby="missions-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="kicker" data-t="missions.kicker"></p>
+        <h2 id="missions-title" data-t="missions.title"></h2>
+        <p class="lead" data-t="missions.text"></p>
+      </header>
+      <div class="mission-grid" id="mission-grid"></div>
+      <p class="note" data-t="missions.note"></p>
+    </div>
+  </section>
+
+  <!-- STEP 2: WIRING BENCH -->
+  <section class="section bench" id="bench" aria-labelledby="bench-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="kicker" data-bt="bench.kicker"></p>
+        <h2 id="bench-title" data-bt="bench.title"></h2>
+        <p class="lead" data-bt="bench.lead"></p>
+      </header>
+      <p class="bench-note" data-bt="bench.notEmulator"></p>
+      <div class="bench-tabs" id="bench-missions" role="tablist" data-bt-aria="bench.missions"></div>
+      <div class="bench-grid">
+        <div class="bench-main">
+          <div class="bench-palette">
+            <p class="bench-label" data-bt="bench.palette"></p>
+            <div class="bench-palette__list" id="bench-palette-list"></div>
+          </div>
+          <div class="bench-board"><svg id="bench-svg" class="bench-svg" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Wiring bench"></svg></div>
+          <div class="bench-bar" id="bench-bar">
+            <p class="bench-status" id="bench-status" aria-live="polite"></p>
+            <div class="bench-bar__row">
+              <div class="bench-colors" id="bench-colors" role="group" data-bt-aria="bench.color"></div>
+              <button type="button" class="btn btn--paper btn--sm bench-del" id="bench-delete" data-act="delete" data-bt="bench.delete"></button>
+              <button type="button" class="btn btn--teal btn--sm bench-run" id="bench-run" data-act="run" aria-pressed="false" data-bt="bench.run"></button>
+              <span class="bench-badge" id="bench-badge" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <aside class="bench-side">
+          <div class="bench-goal card">
+            <p class="kicker"><span id="bench-elon" class="bench-elon" data-bt="bench.elon" hidden></span></p>
+            <h3 id="bench-mtitle"></h3>
+            <p id="bench-mgoal"></p>
+            <p class="bench-label" data-bt="bench.expected"></p>
+            <ul id="bench-steps" class="bench-steps"></ul>
+            <div class="bench-actions">
+              <button type="button" class="btn btn--paper btn--sm" data-act="solution" data-bt="bench.solution"></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-act="clear" data-bt="bench.clear"></button>
+            </div>
+          </div>
+          <div class="bench-results card">
+            <p class="bench-label" data-bt="bench.check"></p>
+            <div id="bench-results" aria-live="polite"></div>
+          </div>
+          <div class="bench-codebox card">
+            <p class="bench-label" data-bt="bench.code"></p>
+            <pre class="bench-code"><code id="bench-code"></code></pre>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON -->
+  <section class="section lesson" id="lesson" aria-labelledby="lesson-title">
+    <div class="wrap">
+      <p class="kicker" data-t="lesson.kicker"></p>
+      <h2 id="lesson-title" data-t="lesson.title"></h2>
+      <div class="lesson__box card">
+        <div class="lesson__aside">
+          <p class="lesson__short" data-t="lesson.short"></p>
+          <p class="muted" data-t="lesson.maker"></p>
+        </div>
+        <div class="lesson__main">
+          <p class="lesson__text" data-t="lesson.text"></p>
+          <div class="stats" id="stats"></div>
+          <p class="warn" data-t="lesson.warn"></p>
+        </div>
+      </div>
+      <div class="parts card">
+        <h3 data-t="parts.title"></h3>
+        <p class="muted" data-t="parts.text"></p>
+        <ul class="parts__list" id="parts-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="section practice" id="quiz" aria-labelledby="practice-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="practice-title" data-t="practice.title"></h2>
+        <p class="lead" data-t="practice.text"></p>
+      </header>
+      <div class="practice__grid">
+        <article class="card practice__card">
+          <span class="badge badge--blue" aria-hidden="true">◎</span>
+          <h3 data-t="practice.find.title"></h3>
+          <p data-t="practice.find.text"></p>
+          <ol class="steps">
+            <li data-t="practice.find.s1"></li>
+            <li data-t="practice.find.s2"></li>
+            <li data-t="practice.find.s3"></li>
+          </ol>
+          <div class="practice__cta">
+            <button class="btn btn--paper" type="button" data-action="quiz-start"><span class="ico ico--target" aria-hidden="true"></span><span data-t="practice.find.cta"></span></button>
+            <span class="muted" id="quiz-count"></span>
+          </div>
+        </article>
+        <article class="card practice__card practice__card--sun">
+          <span class="badge badge--teal" aria-hidden="true">▦</span>
+          <h3 data-t="practice.asm.title"></h3>
+          <p data-t="practice.asm.text"></p>
+          <ol class="steps">
+            <li data-t="practice.asm.s1"></li>
+            <li data-t="practice.asm.s2"></li>
+            <li data-t="practice.asm.s3"></li>
+          </ol>
+          <div class="practice__cta">
+            <button class="btn btn--teal" type="button" data-action="asm-start"><span class="ico ico--chip" aria-hidden="true"></span><span data-t="practice.asm.cta"></span></button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="section compare" id="compare" aria-labelledby="compare-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="kicker" data-t="compare.kicker"></p>
+        <h2 id="compare-title" data-t="compare.title"></h2>
+        <p class="lead" data-t="compare.text"></p>
+      </header>
+      <div class="table-wrap card">
+        <table class="cmp" id="cmp">
+          <thead><tr>
+            <th scope="col" data-t="compare.col.board"></th>
+            <th scope="col" data-t="compare.col.chip"></th>
+            <th scope="col" data-t="compare.col.clock"></th>
+            <th scope="col" data-t="compare.col.flash"></th>
+            <th scope="col" data-t="compare.col.ram"></th>
+            <th scope="col" data-t="compare.col.gpio"></th>
+            <th scope="col" data-t="compare.col.wireless"></th>
+            <th scope="col" data-t="compare.col.logic"></th>
+            <th scope="col" data-t="compare.col.usb"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" data-t="compare.note"></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap footer__in">
+      <div class="footer__brand">
+        <img src="assets/pc17-logo.svg" alt="" width="34" height="34">
+        <div>
+          <p class="footer__name" data-t="footer.brand"></p>
+          <p class="muted" data-t="footer.text"></p>
+        </div>
+      </div>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="#hero" data-t="nav.board"></a>
+        <a href="#course" data-t="nav.course"></a>
+        <a href="#missions" data-t="nav.missions"></a>
+        <a href="#bench" data-t="nav.bench"></a>
+        <a href="#quiz" data-t="nav.quiz"></a>
+        <a href="#compare" data-t="nav.compare"></a>
+        <a href="#top" data-t="footer.top"></a>
+      </nav>
+      <p class="muted footer__small"><span data-t="footer.preview"></span> · <span data-t="footer.three"></span></p>
+    </div>
+  </footer>
+</body>
+</html>

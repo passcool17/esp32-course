@@ -1,0 +1,82 @@
+/* Step 2: PassCool wiring bench */
+.bench-note { background: var(--sun); border: var(--line); border-radius: 14px; box-shadow: var(--pop); padding: 10px 14px; font-size: 15px; margin: 0 0 18px; }
+.bench-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px 10px; margin: 0 0 12px; }
+.bench-tab { flex: 0 0 auto; font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border: var(--line); border-radius: 999px; background: var(--paper-hi); box-shadow: var(--pop); color: var(--ink); cursor: pointer; }
+.bench-tab.is-elon { border-style: dashed; }
+.bench-tab[aria-selected="true"] { background: var(--teal); color: #fffaf1; }
+.bench-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .bench-grid { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .bench-side { position: sticky; top: calc(var(--header-h) + 12px); } }
+.bench-main { min-width: 0; }
+.bench-label { font-size: 14px; color: var(--ink-3); margin: 0 0 6px; }
+.bench-palette__list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bench-chip { font: inherit; font-size: 15px; min-height: 44px; padding: 6px 12px; border: var(--line); border-radius: 12px; background: var(--paper-hi); box-shadow: var(--pop); color: var(--ink); cursor: pointer; }
+.bench-chip[aria-pressed="true"] { background: var(--sun); }
+.bp-mark { font-weight: 700; }
+.bench-board { background: #f3e6cc; border: var(--line); border-radius: var(--radius); box-shadow: var(--pop-lg); overflow: hidden; }
+.bench-svg { display: block; width: 100%; height: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; font-family: "Fraunces", Georgia, serif; }
+@media (max-width: 599px) { .bench-board { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; } }
+.bench-bar { position: sticky; bottom: 0; z-index: 6; margin-top: 12px; background: var(--paper-hi); border: var(--line); border-radius: 16px; box-shadow: var(--pop); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.bench-status { margin: 0 0 6px; font-size: 14px; line-height: 1.3; min-height: 2.6em; padding-right: 36px; }
+.bench-bar { padding-right: 10px; }
+.bench-bar .bench-badge { position: absolute; top: 8px; right: 8px; margin: 0; }
+.bench-bar__row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.bench-bar__row .btn--sm { padding: 8px 12px; }
+@media (max-width: 440px) { .bench-colors { gap: 5px; } .bench-color { width: 27px; height: 27px; } }
+@media (min-width: 600px) and (max-height: 500px) { .bench-bar { display: flex; align-items: center; gap: 12px; padding-top: 6px; padding-bottom: 6px; } .bench-status { flex: 1; margin: 0; min-height: 0; } .bench-bar .bench-badge { position: static; } .bench-status { padding-right: 0; } }
+.bench-colors { display: flex; gap: 6px; }
+.bench-color { width: 30px; height: 30px; border-radius: 50%; border: var(--line); background: var(--c); cursor: pointer; padding: 0; }
+.bench-color[aria-pressed="true"] { outline: 3px solid var(--sun); outline-offset: 2px; }
+.bench-del:disabled { opacity: .45; }
+.bench-run.is-blocked { background: #b9b2a6; }
+.bench-badge { min-width: 30px; height: 30px; border-radius: 999px; border: var(--line); display: inline-grid; place-items: center; font-size: 14px; font-weight: 700; margin-left: auto; }
+.bench-badge.is-bad { background: var(--bad); color: #fff; } .bench-badge.is-warn { background: var(--sun); } .bench-badge.is-ok { background: var(--ok); color: #fff; }
+.bench-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.bench-side > * { min-width: 0; }
+.bench-side .card { background: var(--paper-hi); border: var(--line); padding: 14px 16px; }
+.bench-goal h3 { margin: 0 0 6px; font-size: 20px; }
+.bench-elon { background: var(--ink); color: var(--sun); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+.bench-steps { margin: 0 0 10px; padding-left: 20px; } .bench-steps li { margin: 2px 0; }
+.bench-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bench-res__head { margin: 0 0 6px; font-weight: 700; } .bench-res__head.is-bad { color: var(--bad); } .bench-res__head.is-ok { color: var(--ok); }
+.bench-res__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.bench-res__item { border-left: 5px solid var(--bad); background: #fde8e2; padding: 6px 10px; border-radius: 6px; font-size: 15px; line-height: 1.35; }
+.bench-res__item.is-warn { border-color: #d99a00; background: #fff3cf; }
+.bench-code { margin: 0; max-width: 100%; overflow: auto; background: var(--ink); color: #f6e4c3; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; max-height: 360px; }
+.bench-code code { display: block; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; white-space: pre; }
+/* SVG */
+.esp-pcb { fill: #1c1d20; stroke: var(--ink); stroke-width: 2; }
+.esp-module { fill: #c8ccd2; stroke: #8b9097; stroke-width: 2; }
+.esp-ant { fill: none; stroke: #c9a24a; stroke-width: 3; }
+.esp-chip { fill: #1a1410; font-size: 14px; font-weight: 700; } .esp-chip--sm { font-size: 11px; font-weight: 400; }
+.esp-usb { fill: #a9adb3; stroke: #555; stroke-width: 1.5; }
+.esp-silk { fill: #fff; font-size: 11px; }
+.esp-lab { fill: #fff; font-size: 12px; font-weight: 600; } .esp-lab--pwr { fill: var(--sun); }
+.bb { fill: #fbf8f1; stroke: var(--ink); stroke-width: 2; }
+.rail { stroke-width: 4; stroke-linecap: round; opacity: .55; } .rail--p { stroke: var(--bad); } .rail--n { stroke: var(--blue); }
+.strip { stroke: #c8bfae; stroke-width: 10; stroke-linecap: round; }
+.bb-lab { font-size: 12px; fill: var(--ink-3); } .bb-lab--p { fill: var(--bad); font-size: 18px; font-weight: 700; } .bb-lab--n { fill: var(--blue); font-size: 18px; font-weight: 700; }
+.part-card { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 2; }
+.part-title { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.part-pinlab { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
+.part-switch { font-size: 12px; fill: var(--teal-dark); text-decoration: underline; cursor: pointer; }
+.leg { stroke: #9aa0a6; stroke-width: 3; }
+.led-body { fill: #b3261e; stroke: var(--ink); stroke-width: 2; } .led-glow { fill: #ff5a3c; opacity: 0; transition: opacity .12s; }
+.card-part--led.is-on .led-body { fill: #ff4d3a; } .card-part--led.is-on .led-glow { opacity: .45; }
+.res-body { fill: #e8cf9a; stroke: var(--ink); stroke-width: 1.5; }
+.btn-press { cursor: pointer; } .btn-base { fill: #2b2b2e; stroke: var(--ink); stroke-width: 2; } .btn-cap { fill: #444; stroke: #111; stroke-width: 2; transition: r .08s; }
+.btn-cap.is-down { fill: #777; }
+.bench-svg.is-running .btn-cap { fill: var(--teal); }
+.buz-body { fill: #222; stroke: var(--ink); stroke-width: 2; } .buz-hole { fill: #666; }
+.buz-waves path { fill: none; stroke: var(--teal); stroke-width: 3; opacity: 0; } .card-part--buz.is-beep .buz-waves path { opacity: 1; }
+.servo-body { fill: #2f6fd6; stroke: var(--ink); stroke-width: 2; } .servo-hub { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.servo-arm rect { fill: #fff; stroke: var(--ink); stroke-width: 2; } .servo-arm { transition: transform .35s ease; }
+.oled-pcb { fill: #1f4fa8; stroke: var(--ink); stroke-width: 2; } .oled-glass { fill: #05070a; }
+.oled-px { fill: #bfeaff; } .oled-txt { fill: #bfeaff; font-size: 20px; font-family: ui-monospace, monospace; font-weight: 700; }
+.psu-body { fill: #333; stroke: var(--ink); stroke-width: 2; } .psu-lab { fill: var(--sun); font-size: 14px; font-weight: 700; }
+.wire-hit { fill: none; stroke: transparent; stroke-width: 20; stroke-linecap: round; cursor: pointer; pointer-events: stroke; }
+.wire-edge { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.wire-line { fill: none; opacity: .92; stroke-width: 4.5; stroke-linecap: round; pointer-events: none; }
+.wire.is-sel .wire-edge { stroke: var(--sun); stroke-width: 11; }
+.pin { cursor: pointer; } .pin .hit { fill: transparent; } .pin .dot { fill: #c9a24a; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+.pin:hover .dot { fill: var(--sun); } .pin.is-sel .dot { fill: var(--sun); r: 9; } .pin.is-sel .hit { fill: rgba(255, 201, 60, .35); }
+@media (prefers-reduced-motion: reduce) { .servo-arm { transition: none; } }
