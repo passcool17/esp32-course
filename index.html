@@ -19,7 +19,7 @@
   <header class="topbar" id="top">
     <a class="brand pill" href="#hero">
       <img src="assets/pc17-logo.svg" alt="" width="26" height="26">
-      <span class="brand__full" data-t="nav.brand">ESP32-S3 Course</span><span class="brand__short" data-t="nav.brand.short">ESP32-S3 Course</span>
+      <span class="brand__full" data-t="nav.brand">ESP32-S3 Course</span><span class="brand__short" data-t="nav.brand.short">ESP32-S3</span>
     </a>
     <nav class="nav pill" data-t-aria="nav.sections" aria-label="Sections" id="nav">
       <a href="#hero" data-t="nav.board">Board</a>
@@ -95,7 +95,7 @@
     <p class="hint" id="hint" data-t="hero.hint.desktop">Drag to rotate · scroll to zoom</p>
 
     <div class="dock" id="dock">
-      <div class="toolbar pill" role="toolbar" data-t-aria="view.controls" aria-label="View controls">
+      <div class="toolbar pill toolbar--views" role="toolbar" data-t-aria="view.controls" aria-label="View controls">
         <div class="seg" role="group" data-t-aria="view.group" aria-label="Camera view">
           <button type="button" class="seg__btn" data-view="iso" aria-pressed="true" data-t="view.iso">3/4</button>
           <button type="button" class="seg__btn" data-view="top" aria-pressed="false" data-t="view.top">Top</button>
@@ -316,5 +316,10 @@
       <p class="muted footer__small"><span data-t="footer.preview"></span> · <span data-t="footer.three"></span></p>
     </div>
   </footer>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
 </body>
 </html>

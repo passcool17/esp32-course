@@ -131,6 +131,22 @@ void loop() {
 const state = { mission: 'blink', parts: new Set(), servo: 'mg996r', wires: [], sel: null, selWire: null, color: 'red', nextId: 1 };
 const sim = { running: false, ledOn: false, toggles: 0, beeps: 0, audio: null, angles: [], angle: 90, oled: 'off', frames: 0, timers: [] };
 let lastCheck = null, layoutMode = '', L = null, statusMsg = null;
+// Keep the bench (mission, parts, wires, servo model, colour) across reloads.
+const SAVE_KEY = 'esp32-course-bench';
+function saveBench() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ mission: state.mission, parts: [...state.parts], servo: state.servo, color: state.color, wires: state.wires.map((w) => [w.a, w.b, w.color]) })); } catch {}
+}
+function restoreBench() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch {}
+  if (!d || !MISSIONS.some((m) => m.id === d.mission)) return false;
+  state.mission = d.mission;
+  state.parts = new Set((d.parts || []).filter((p) => PART_TYPES.includes(p)));
+  if (d.servo === 'sg90' || d.servo === 'mg996r') state.servo = d.servo;
+  if (COLORS[d.color]) state.color = d.color;
+  state.wires = (d.wires || []).filter((w) => Array.isArray(w) && w.length >= 2).map(([a, b, c]) => ({ id: 'w' + state.nextId++, a, b, color: COLORS[c] ? c : 'red' }));
+  return true;
+}
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
 const mission = () => MISSIONS.find((m) => m.id === state.mission);
@@ -356,42 +372,44 @@ function check() {
   }
   // mission rules
   for (const part of m.parts) if (!state.parts.has(part)) E('missingPart', { part: partName(part) });
+  // part = partName(id): add the form with its article ({partArt}) from the per-part article field
+  const withArticle = (name) => { const id = PART_TYPES.find((p) => partName(p) === name); return (id && S[`bench.part.${id}.withArticle`]) || name; };
   const gpioRule = (pinId, want, part) => {
     const p = P(pinId); const r = across(pinId); const gs = new Set([...p.gpios, ...(r ? r.gpios : [])]);
     if (!gs.size) { E('notWired', { what: pinName(pinId) }); return false; }
-    if (!gs.has(want)) { E('wrongGpio', { want, got: [...gs].join(', '), part }); return false; }
+    if (!gs.has(want)) { E('wrongGpio', { want, got: [...gs].join(', '), part, partArt: withArticle(part) }); return false; }
     return true;
   };
   const has = (p) => state.parts.has(p);
   if ((m.id === 'blink' || m.id === 'button') && has('led') && has('res')) {
     const a = P('led.anode'), c = P('led.cathode'), aR = across('led.anode'), cR = across('led.cathode');
     if (!(ground(a) || ground(aR))) gpioRule('led.anode', 4, partName('led'));
-    if (!(ground(c) || ground(cR)) && !(ground(a) || ground(aR))) E('missingGnd', { part: partName('led') });
+    if (!(ground(c) || ground(cR)) && !(ground(a) || ground(aR))) E('missingGnd', { part: partName('led'), partArt: withArticle(partName('led')) });
   }
   if (m.id === 'button' && has('btn')) {
     const a = P('btn.a'), b = P('btn.b'); const gside = a.gpios.size ? 'btn.a' : (b.gpios.size ? 'btn.b' : null);
     if (!gside) E('notWired', { what: partName('btn') });
     else if (gpioRule(gside, 5, partName('btn'))) {
       const o = gside === 'btn.a' ? b : a;
-      if (o.v33) E('btnTo3v3'); else if (!ground(o)) E('missingGnd', { part: partName('btn') });
+      if (o.v33) E('btnTo3v3'); else if (!ground(o)) E('missingGnd', { part: partName('btn'), partArt: withArticle(partName('btn')) });
     }
   }
   if (m.id === 'buzzer' && has('buz')) {
     const pl = P('buz.plus'), mi = P('buz.minus');
     if (ground(pl) && mi.gpios.size) E('buzBackwards');
-    else { gpioRule('buz.plus', 7, partName('buz')); if (!ground(mi)) E('missingGnd', { part: partName('buz') }); }
+    else { gpioRule('buz.plus', 7, partName('buz')); if (!ground(mi)) E('missingGnd', { part: partName('buz'), partArt: withArticle(partName('buz')) }); }
   }
   if (m.id === 'neck' && has('servo')) {
     const v = P('servo.vcc'), g = P('servo.gnd');
     gpioRule('servo.sig', 4, partName('servo'));
     if (!v.psuP && !v.v5 && !v.v33) E('servoNoPower');
-    if (!g.gnd && !g.psuN) E('missingGnd', { part: partName('servo') });
+    if (!g.gnd && !g.psuN) E('missingGnd', { part: partName('servo'), partArt: withArticle(partName('servo')) });
     else if (!g.gnd) E('commonGnd');
   }
   if (m.id === 'eyes' && has('oled')) {
     const v = P('oled.vcc'), g = P('oled.gnd'), sda = P('oled.sda'), scl = P('oled.scl');
     if (v.v5) W('oled5v'); else if (!v.v33) E('oledNoPower');
-    if (!ground(g)) E('missingGnd', { part: partName('oled') });
+    if (!ground(g)) E('missingGnd', { part: partName('oled'), partArt: withArticle(partName('oled')) });
     if (sda.gpios.has(14) && scl.gpios.has(13)) E('i2cSwapped');
     else { gpioRule('oled.sda', 13, 'OLED SDA'); gpioRule('oled.scl', 14, 'OLED SCL'); }
   }
@@ -426,7 +444,7 @@ function idleStatus() {
   const w = state.wires.find((x) => x.id === state.selWire); if (w) return setStatus(null, 'bench.status.wire', { aId: w.a, bId: w.b });
   setStatus(null, 'bench.status.idle');
 }
-function changed() { stop(); draw(); renderResults(); renderPalette(); $('bench-delete').disabled = !state.selWire; }
+function changed() { stop(); draw(); renderResults(); renderPalette(); $('bench-delete').disabled = !state.selWire;  saveBench(); }
 function onPin(id) {
   state.selWire = null;
   if (!state.sel) { state.sel = id; draw(); idleStatus(); $('bench-delete').disabled = true; return; }
@@ -445,7 +463,7 @@ function renderPalette() {
   $('bench-palette-list').querySelectorAll('[data-part-add]').forEach((b) => { const on = state.parts.has(b.dataset.partAdd); b.setAttribute('aria-pressed', on); b.querySelector('.bp-mark').textContent = on ? '✓' : '+'; });
 }
 function setMission(id, keepSim = false) {
-  state.mission = id; if (!keepSim) stop();
+  state.mission = id; if (!keepSim) stop(); saveBench();
   document.querySelectorAll('[data-mission]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mission === id));
   const m = mission();
   $('bench-mtitle').textContent = t(`bench.m.${id}.title`); $('bench-mgoal').textContent = t(`bench.m.${id}.goal`);
@@ -540,7 +558,7 @@ async function init() {
     const w = e.target.closest('[data-wire]'); if (w) { state.sel = null; state.selWire = w.dataset.wire; draw(); $('bench-delete').disabled = false; return idleStatus(); }
     const mt = e.target.closest('[data-mission]'); if (mt) return setMission(mt.dataset.mission);
     const pa = e.target.closest('[data-part-add]'); if (pa) return togglePart(pa.dataset.partAdd);
-    const c = e.target.closest('[data-color]'); if (c) { state.color = c.dataset.color; cols.querySelectorAll('[data-color]').forEach((x) => x.setAttribute('aria-pressed', x === c)); const sw = state.wires.find((x) => x.id === state.selWire); if (sw) { sw.color = state.color; draw(); } return; }
+    const c = e.target.closest('[data-color]'); if (c) { state.color = c.dataset.color; cols.querySelectorAll('[data-color]').forEach((x) => x.setAttribute('aria-pressed', x === c)); const sw = state.wires.find((x) => x.id === state.selWire); if (sw) { sw.color = state.color; draw(); } saveBench(); return; }
     if (svgHit && (state.sel || state.selWire)) { state.sel = null; state.selWire = null; draw(); $('bench-delete').disabled = true; idleStatus(); }
   });
   let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const host = $('bench-svg').parentElement; const mode = host.clientWidth < 600 ? 'p' : 'w'; if (mode !== layoutMode) draw(); }, 80); }).observe($('bench-svg').parentElement);
@@ -555,7 +573,9 @@ async function init() {
     if (statusMsg && statusMsg.key) setStatus(null, statusMsg.key, statusMsg.vars); else idleStatus();
     $('bench-run').textContent = t(sim.running ? 'bench.stop' : 'bench.run');
   });
-  draw(); setMission('blink'); renderPalette(); $('bench-delete').disabled = true;
+  const restored = restoreBench();
+  draw(); setMission(restored ? state.mission : 'blink'); renderPalette(); $('bench-delete').disabled = true;
+  cols.querySelectorAll('[data-color]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.color === state.color));
   window.__bench = { ready: true, missions: MISSIONS.map(({ id, parts, solution, elon }) => ({ id, parts, solution, elon: !!elon })), state, sim, get lastCheck() { return lastCheck; }, load, run, stop, check };
 }
 init();

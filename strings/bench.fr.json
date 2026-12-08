@@ -66,7 +66,7 @@
   "bench.status.wire": "Fil : {a} → {b}. Touche Supprimer pour l’enlever.",
   "bench.status.added": "Fil ajouté : {a} → {b}.",
   "bench.status.dup": "Ce fil est déjà là.",
-  "bench.status.running": "Le croquis de la mission roule…",
+  "bench.status.running": "Le croquis de la mission s’exécute…",
   "bench.color": "Couleur du fil",
   "bench.color.red": "Rouge",
   "bench.color.black": "Noir",
@@ -91,8 +91,8 @@
   "bench.elon": "Elon Man",
   "bench.err.missingPart": "Pièce manquante : {part}. Ajoute-la à partir de la liste des pièces.",
   "bench.err.notWired": "{what} n’est pas encore branché à quelque chose d’utile.",
-  "bench.err.wrongGpio": "Mauvais GPIO : le croquis utilise GPIO {want} pour {part}, tu as câblé GPIO {got}.",
-  "bench.err.missingGnd": "GND manquant : {part} doit revenir à la masse (GND).",
+  "bench.err.wrongGpio": "Mauvais GPIO : le croquis utilise GPIO {want} pour {partArt}, tu as câblé GPIO {got}.",
+  "bench.err.missingGnd": "GND manquant : {partArt} doit revenir à la masse (GND).",
   "bench.err.servo3v3": "Le servomoteur est alimenté par la broche 3,3 V. Un servomoteur a besoin de 5 V et de bien plus de courant que cette broche peut donner.",
   "bench.err.servoUsb5v": "Le MG996R est alimenté par la broche 5V de la carte (USB). Il peut tirer plus de 1 A et faire redémarrer la carte : utilise l’alimentation 5 V externe.",
   "bench.err.servoNoPower": "Le servomoteur n’a pas d’alimentation : branche son fil rouge à l’alimentation 5 V externe.",
@@ -145,8 +145,8 @@
     "GND de l’alimentation → GND de l’ESP32 (masse commune)",
     "L’alimentation du servomoteur ne vient jamais de la carte"
   ],
-  "bench.m.eyes.title": "5 · Elon Man : oeil OLED",
-  "bench.m.eyes.goal": "Dessiner les yeux d’Elon Man sur l’OLED SSD1306 : ils regardent autour et clignent. Mêmes broches I2C que son oeil droit.",
+  "bench.m.eyes.title": "5 · Elon Man : œil OLED",
+  "bench.m.eyes.goal": "Dessiner les yeux d’Elon Man sur l’OLED SSD1306 : ils regardent autour et clignent. Mêmes broches I2C que son œil droit.",
   "bench.m.eyes.steps": [
     "OLED VCC → 3V3",
     "OLED GND → GND",
@@ -161,7 +161,14 @@
   "cmt.2 kHz for 200 ms": "2 kHz pendant 200 ms",
   "cmt.Mission 4: Elon Man neck pan (MG996R on GPIO 4)": "Mission 4 : cou d’Elon Man (MG996R sur GPIO 4)",
   "cmt.centre, left, centre, right": "centre, gauche, centre, droite",
-  "cmt.Mission 5: Elon Man OLED eye (SSD1306, SDA 13, SCL 14)": "Mission 5 : oeil OLED d’Elon Man (SSD1306, SDA 13, SCL 14)",
+  "cmt.Mission 5: Elon Man OLED eye (SSD1306, SDA 13, SCL 14)": "Mission 5 : œil OLED d’Elon Man (SSD1306, SDA 13, SCL 14)",
   "cmt.0x3C = usual address": "0x3C = adresse habituelle",
-  "cmt.blink": "clignement"
+  "cmt.blink": "clignement",
+  "bench.part.led.withArticle": "la DEL",
+  "bench.part.res.withArticle": "la résistance 220 Ω",
+  "bench.part.btn.withArticle": "le bouton-poussoir",
+  "bench.part.buz.withArticle": "l’avertisseur",
+  "bench.part.servo.withArticle": "le servomoteur",
+  "bench.part.oled.withArticle": "l’OLED 128×64 (I2C)",
+  "bench.part.psu.withArticle": "l’alim 5 V"
 }

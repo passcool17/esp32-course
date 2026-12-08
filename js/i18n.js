@@ -7,6 +7,8 @@ function detect() {
   const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
   return String(langs[0]).toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
+// ?lang=xx is an explicit choice: remember it so a later reload without the parameter keeps it (QA 2026-12-07).
+try { const q = new URLSearchParams(location.search).get('lang'); if (OK.includes(q)) localStorage.setItem(KEY, q); } catch {}
 let lang = detect();
 export const getLang = () => lang;
 export function setLang(l) {

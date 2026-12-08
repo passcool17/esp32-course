@@ -89,8 +89,8 @@
   "bench.elon": "Elon Man",
   "bench.err.missingPart": "Missing part: add the {part} from the parts list.",
   "bench.err.notWired": "{what} is not connected to anything useful yet.",
-  "bench.err.wrongGpio": "Wrong GPIO: the sketch uses GPIO {want} for the {part}, you wired GPIO {got}.",
-  "bench.err.missingGnd": "Missing GND: the {part} must go back to ground (GND).",
+  "bench.err.wrongGpio": "Wrong GPIO: the sketch uses GPIO {want} for {partArt}, you wired GPIO {got}.",
+  "bench.err.missingGnd": "Missing GND: {partArt} must go back to ground (GND).",
   "bench.err.servo3v3": "The servo is powered from the 3.3 V pin. A servo needs 5 V and far more current than that pin can give.",
   "bench.err.servoUsb5v": "The MG996R is powered from the board's 5V pin (USB). It can pull over 1 A and reset the board: use the external 5 V supply.",
   "bench.err.servoNoPower": "The servo has no power: connect its red wire to the external 5 V supply.",
@@ -163,5 +163,12 @@
   "cmt.centre, left, centre, right": "centre, left, centre, right",
   "cmt.Mission 5: Elon Man OLED eye (SSD1306, SDA 13, SCL 14)": "Mission 5: Elon Man OLED eye (SSD1306, SDA 13, SCL 14)",
   "cmt.0x3C = usual address": "0x3C = usual address",
-  "cmt.blink": "blink"
+  "cmt.blink": "blink",
+  "bench.part.led.withArticle": "the LED",
+  "bench.part.res.withArticle": "the 220 Ω resistor",
+  "bench.part.btn.withArticle": "the push button",
+  "bench.part.buz.withArticle": "the buzzer",
+  "bench.part.servo.withArticle": "the servo",
+  "bench.part.oled.withArticle": "the OLED 128×64 (I2C)",
+  "bench.part.psu.withArticle": "the 5 V supply"
 }

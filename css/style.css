@@ -377,3 +377,63 @@ button { font: inherit; color: inherit; }
 
 .brand__short { display: none; }
 @media (max-width: 480px) { .brand__full { display: none; } .brand__short { display: inline; } .brand { padding-right: 12px; } }
+
+/* ---------- short landscape (phone landscape, e.g. 915x412): stage fits the screen, panels sit above the dock ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage { min-height: 0; }
+  .hint { display: none; }
+  .info {
+    top: calc(var(--header-h) + 8px); padding: 8px 14px 10px;
+    width: min(330px, 44vw);
+  }
+  .info h1 { font-size: 22px; margin-bottom: .1em; }
+  .info__text, .info__sub { display: none; }
+  .info__actions .btn { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  .brand__full { display: none; } .brand__short { display: inline; } .brand { white-space: nowrap; padding-right: 12px; }
+  .dock { left: auto; right: var(--gutter); width: auto; padding: 0; bottom: calc(6px + env(safe-area-inset-bottom)); gap: 6px; }
+  .dock .toolbar { justify-content: center; }
+  .dock .seg__btn, .dock .tgl { padding: 6px 10px; min-width: 44px; font-size: 15px; }
+  .panel.quizpanel, .panel.asmpanel, .panel.partcard {
+    top: calc(var(--header-h) + 8px); bottom: auto;
+    left: var(--gutter); right: auto; width: min(400px, 52vw);
+    max-height: calc(100% - var(--header-h) - 8px - 80px - env(safe-area-inset-bottom));
+    overflow-y: auto; padding: 8px 14px 10px;
+  }
+  .panel .kicker { display: none; }
+  .panel__title { font-size: 18px; margin-bottom: .1em; }
+  .asmpanel__msg { font-size: 14px; margin-bottom: 0; }
+  .asmpanel__progress { margin-bottom: 0; }
+  .asmpanel .tray {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    margin: 4px -14px 0; padding: 2px 14px 4px; scrollbar-width: thin;
+  }
+  .asmpanel .tray__item { flex: none; white-space: nowrap; }
+  .asmpanel .panel__actions { margin-top: 2px; }
+}
+/* phones in landscape are often <= 760 px wide, so the portrait bottom-sheet rules (max-width 760) also apply:
+   override them here (same or higher specificity, later in the file) */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 760px) {
+  .stage { min-height: 0; }
+  .panel.quizpanel, .panel.asmpanel, .panel.partcard {
+    top: calc(var(--header-h) + 8px); bottom: auto;
+    left: var(--gutter); right: auto; width: min(400px, 52vw);
+  }
+  .dock { left: auto; right: var(--gutter); width: auto; }
+  .dock .toolbar { width: auto; }
+  .panel.quizpanel, .panel.asmpanel, .panel.partcard {
+    max-height: calc(100% - var(--header-h) - 8px - 136px - env(safe-area-inset-bottom));
+  }
+  /* one compact dock row at the bottom right (two stacked rows covered the bottom USB-C footprint) */
+  .dock { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  .toolbar--views .seg__btn, .toolbar--views .tgl { min-width: 34px; padding: 4px 6px; font-size: 13px; }
+  .toolbar--views { padding: 3px; }
+  .toolbar--views .toolbar__sep { display: none; }
+  .dock .toolbar--cta .btn { padding-left: 10px; padding-right: 10px; font-size: 14px; }
+  /* very short: two compact rows only (progress + one-line message, then the tray); actions are pinned top-right */
+  .asmpanel { padding-top: 6px; padding-bottom: 6px; }
+  .asmpanel .asmpanel__progress { padding-right: 170px; line-height: 32px; }
+  .asmpanel__msg { white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .asmpanel .panel__actions { position: absolute; top: 2px; right: 8px; margin: 0; flex-wrap: nowrap; gap: 2px; }
+  .asmpanel .panel__actions .btn { white-space: nowrap; min-height: 36px; padding: 2px 8px; font-size: 14px; }
+  .dock .toolbar--cta .btn { white-space: nowrap; }
+}

@@ -1,3 +1,4 @@
+import { optimizeBoard } from './optimize.js';
 // 3D viewer: renderer, camera orbit (own lightweight controls), views, labels,
 // "Find the part" quiz and "Assemble it" game.
 import * as THREE from '../vendor/three.module.min.js';
@@ -61,6 +62,7 @@ export class Scene3D {
     this.scene.add(floor);
 
     this.board = buildBoard();
+    this.mergedMeshes = optimizeBoard(this.scene, this.board);
     this.board.updateMatrixWorld(true);
     this.bbox = new THREE.Box3().setFromObject(this.board);
     this.scene.add(this.board);
@@ -118,7 +120,8 @@ export class Scene3D {
       if (r.width > 0 && r.height > 0) rects.push({ l: r.left - stage.left, t: r.top - stage.top, r: r.right - stage.left, b: r.bottom - stage.top });
     });
     const m = 10;
-    if (w < 760) {
+    const shortLandscape = w > h && h <= 560;
+    if (w < 760 && !shortLandscape) {
       let top = 0, bottom = h;
       for (const r of rects) {
         const cy = (r.t + r.b) / 2;
@@ -129,7 +132,7 @@ export class Scene3D {
     let left = 0, top = 0, bottom = h;
     for (const r of rects) {
       const cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2;
-      if (r.l < w * 0.4 && cx < w / 2 && cy < h * 0.75 && cy > h * 0.1) left = Math.max(left, r.r);
+      if (r.l < w * 0.4 && cx < w / 2 && cy < (shortLandscape ? 0.85 : 0.75) * h && cy > h * 0.1) left = Math.max(left, r.r);
       if (cy < h * 0.12) top = Math.max(top, r.b);
       if (cy > h * 0.8) bottom = Math.min(bottom, r.t);
     }

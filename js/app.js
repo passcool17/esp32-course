@@ -88,7 +88,14 @@ const localizeCode = (code) => code.replace(/\/\/([^\n]*)/g, (m, c) => { const k
 // Dynamic messages remember their key so they can be re-translated on a language switch.
 function setMsg(el, key, refs = {}) {
   el.dataset.msgKey = key; el.dataset.msgRefs = JSON.stringify(refs);
-  const vars = {}; for (const [k, v] of Object.entries(refs)) vars[k] = typeof v === 'string' && v.startsWith('part.') ? t(v) : v;
+  const vars = {};
+  for (const [k, v] of Object.entries(refs)) {
+    if (typeof v === 'string' && /^part\..+\.name$/.test(v)) { // part reference: also expose the form with its article (per-part article field)
+      vars[k] = t(v);
+      vars[k + 'Art'] = S[v.replace(/\.name$/, '.withArticle')] ?? vars[k];
+      vars[k + 'De'] = S[v.replace(/\.name$/, '.deArticle')] ?? vars[k];
+    } else vars[k] = v;
+  }
   el.textContent = key ? t(key, vars) : '';
 }
 function refreshMsg(el) { if (el && el.dataset.msgKey !== undefined) setMsg(el, el.dataset.msgKey, JSON.parse(el.dataset.msgRefs || '{}')); }
@@ -266,6 +273,7 @@ function setup3D(scene, REMOVABLE) {
     setMsg(fb, ''); fb.className = 'quizpanel__feedback';
     quiz.tries = 0; quiz.hinted = false; quiz.answered = false;
     $('quiz-actions').hidden = false; $('quiz-done').hidden = true;
+    [...$('quiz-actions').querySelectorAll('[data-next]')].forEach((x) => x.remove()); // Next only after an answer
     scene.clearHighlight();
   }
   function startQuiz() {
@@ -276,6 +284,7 @@ function setup3D(scene, REMOVABLE) {
     setPressed('quiz-start', true); setPressed('asm-start', false);
   }
   function quizAdvance() {
+    if (!quiz.answered) return;
     quiz.i++;
     if (quiz.i >= QN) {
       $('quiz-progress').textContent = '';
