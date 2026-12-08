@@ -1,8 +1,12 @@
 // PassCool wiring bench (step 2). Own code, no library.
 // 2D SVG bench: ESP32-S3 DevKitC-1 (N16R8), mini breadboard, parts. Tap pin A then pin B = wire.
 // Live netlist check per mission + simplified "Run" of the mission's fixed sketch (NOT a code emulator).
-const LANG = 'en';
+import { getLang, onLangChange } from './i18n.js';
+let LANG = getLang();
 const NS = 'http://www.w3.org/2000/svg';
+// Code comments are English in the code; French comes from strings keys "cmt.<exact comment text>".
+const localizeCode = (code) => code.replace(/\/\/([^\n]*)/g, (m, c) => { const k = 'cmt.' + c.trim(); return LANG !== 'en' && S[k] ? m.replace(c.trim(), S[k]) : m; });
+
 let S = {};
 const t = (k, v) => { let s = S[k] ?? k; if (v && typeof s === 'string') for (const [a, b] of Object.entries(v)) s = s.replaceAll('{' + a + '}', b); return s; };
 
@@ -322,7 +326,7 @@ function check() {
     if (!net.some((x) => used.has(x))) continue;
     const p = props(net);
     const src = p.v33 || p.v5 || p.psuP, gnd = p.gnd || p.psuN;
-    if (src && gnd) E('short', { what: [p.v33 && '3V3', p.v5 && '5V', p.psuP && 'supply +5 V'].filter(Boolean).join(', ') + ' ↔ GND' });
+    if (src && gnd) E('short', { what: [p.v33 && '3V3', p.v5 && '5V', p.psuP && t('bench.supplyPlus')].filter(Boolean).join(', ') + ' ↔ GND' });
     if (p.v33 && (p.v5 || p.psuP)) E('short2');
     if (p.v5 && p.psuP) W('twoSupplies');
     if (p.gpios.size && (p.v5 || p.psuP)) [...p.gpios].forEach((g) => E('5vGpio', { gpio: g }));
@@ -411,12 +415,16 @@ function renderResults() {
   const badge = $('bench-badge'); badge.textContent = r.errors.length ? String(r.errors.length) : (r.warns.length ? '!' : '✓'); badge.className = 'bench-badge ' + head.className.split(' ')[1];
   $('bench-run').disabled = false; $('bench-run').classList.toggle('is-blocked', r.errors.length > 0);
 }
-function setStatus(msg) { statusMsg = msg; $('bench-status').textContent = msg; }
+function setStatus(msg, key = null, vars = {}) {
+  statusMsg = { key, vars, msg };
+  const v = { ...vars }; if (v.pinId) v.pin = pinName(v.pinId); if (v.aId) v.a = pinName(v.aId); if (v.bId) v.b = pinName(v.bId);
+  $('bench-status').textContent = key ? t(key, v) : msg;
+}
 function idleStatus() {
-  if (sim.running) return setStatus(t('bench.status.running'));
-  if (state.sel) return setStatus(t('bench.status.sel', { pin: pinName(state.sel) }));
-  const w = state.wires.find((x) => x.id === state.selWire); if (w) return setStatus(t('bench.status.wire', { a: pinName(w.a), b: pinName(w.b) }));
-  setStatus(t('bench.status.idle'));
+  if (sim.running) return setStatus(null, 'bench.status.running');
+  if (state.sel) return setStatus(null, 'bench.status.sel', { pinId: state.sel });
+  const w = state.wires.find((x) => x.id === state.selWire); if (w) return setStatus(null, 'bench.status.wire', { aId: w.a, bId: w.b });
+  setStatus(null, 'bench.status.idle');
 }
 function changed() { stop(); draw(); renderResults(); renderPalette(); $('bench-delete').disabled = !state.selWire; }
 function onPin(id) {
@@ -424,9 +432,9 @@ function onPin(id) {
   if (!state.sel) { state.sel = id; draw(); idleStatus(); $('bench-delete').disabled = true; return; }
   if (state.sel === id) { state.sel = null; draw(); idleStatus(); return; }
   const a = state.sel; state.sel = null;
-  if (state.wires.some((w) => (w.a === a && w.b === id) || (w.a === id && w.b === a))) { changed(); setStatus(t('bench.status.dup')); return; }
+  if (state.wires.some((w) => (w.a === a && w.b === id) || (w.a === id && w.b === a))) { changed(); setStatus(null, 'bench.status.dup'); return; }
   state.wires.push({ id: 'w' + state.nextId++, a, b: id, color: state.color });
-  changed(); setStatus(t('bench.status.added', { a: pinName(a), b: pinName(id) }));
+  changed(); setStatus(null, 'bench.status.added', { aId: a, bId: id });
 }
 function togglePart(p) {
   if (state.parts.has(p)) { state.parts.delete(p); state.wires = state.wires.filter((w) => !w.a.startsWith(p + '.') && !w.b.startsWith(p + '.')); if (state.sel && state.sel.startsWith(p + '.')) state.sel = null; }
@@ -436,13 +444,13 @@ function togglePart(p) {
 function renderPalette() {
   $('bench-palette-list').querySelectorAll('[data-part-add]').forEach((b) => { const on = state.parts.has(b.dataset.partAdd); b.setAttribute('aria-pressed', on); b.querySelector('.bp-mark').textContent = on ? '✓' : '+'; });
 }
-function setMission(id) {
-  state.mission = id; stop();
+function setMission(id, keepSim = false) {
+  state.mission = id; if (!keepSim) stop();
   document.querySelectorAll('[data-mission]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mission === id));
   const m = mission();
   $('bench-mtitle').textContent = t(`bench.m.${id}.title`); $('bench-mgoal').textContent = t(`bench.m.${id}.goal`);
   const ul = $('bench-steps'); ul.replaceChildren(); (t(`bench.m.${id}.steps`) || []).forEach((s) => { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); });
-  $('bench-code').textContent = m.code; $('bench-elon').hidden = !m.elon;
+  $('bench-code').textContent = localizeCode(m.code); $('bench-elon').hidden = !m.elon;
   renderResults(); idleStatus();
 }
 function load(id, parts, wires) {
@@ -464,7 +472,7 @@ function beep() {
 }
 function run() {
   const r = check(); if (sim.running) stop();
-  if (r.errors.length) { renderResults(); setStatus(t('bench.runBlocked')); return false; }
+  if (r.errors.length) { renderResults(); setStatus(null, 'bench.runBlocked'); return false; }
   Object.assign(sim, { running: true, ledOn: false, toggles: 0, beeps: 0, angles: [], angle: 90, oled: 'off', frames: 0, timers: [], look: 0, blink: false });
   const every = (ms, fn) => { fn(); sim.timers.push(setInterval(fn, ms)); };
   const m = state.mission;
@@ -536,6 +544,17 @@ async function init() {
     if (svgHit && (state.sel || state.selWire)) { state.sel = null; state.selWire = null; draw(); $('bench-delete').disabled = true; idleStatus(); }
   });
   let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const host = $('bench-svg').parentElement; const mode = host.clientWidth < 600 ? 'p' : 'w'; if (mode !== layoutMode) draw(); }, 80); }).observe($('bench-svg').parentElement);
+  onLangChange(async (l) => {
+    LANG = l; S = await (await fetch(`strings/bench.${LANG}.json`)).json();
+    root.querySelectorAll('[data-bt]').forEach((e) => { e.textContent = t(e.dataset.bt); });
+    root.querySelectorAll('[data-bt-aria]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.btAria)));
+    tabs.querySelectorAll('[data-mission]').forEach((b) => { b.textContent = t(`bench.m.${b.dataset.mission}.title`); });
+    pal.querySelectorAll('[data-part-add]').forEach((b) => { b.replaceChildren(); const m = document.createElement('span'); m.className = 'bp-mark'; m.setAttribute('aria-hidden', 'true'); b.append(m, ' ', partName(b.dataset.partAdd)); });
+    cols.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-label', t('bench.color.' + b.dataset.color)));
+    setMission(state.mission, true); renderPalette(); draw(); renderResults();
+    if (statusMsg && statusMsg.key) setStatus(null, statusMsg.key, statusMsg.vars); else idleStatus();
+    $('bench-run').textContent = t(sim.running ? 'bench.stop' : 'bench.run');
+  });
   draw(); setMission('blink'); renderPalette(); $('bench-delete').disabled = true;
   window.__bench = { ready: true, missions: MISSIONS.map(({ id, parts, solution, elon }) => ({ id, parts, solution, elon: !!elon })), state, sim, get lastCheck() { return lastCheck; }, load, run, stop, check };
 }

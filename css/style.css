@@ -367,3 +367,13 @@ button { font: inherit; color: inherit; }
   .asmpanel .tray__item { flex: none; white-space: nowrap; min-height: 44px; }
   .asmpanel .panel__actions { margin-top: 4px; }
 }
+
+/* EN / FR toggle */
+.topbar__right { display: flex; align-items: center; gap: 8px; position: relative; }
+.lang { display: inline-flex; padding: 3px; background: var(--paper-hi); border: var(--line); }
+.lang__btn { font: inherit; font-weight: 700; font-size: 15px; min-width: 44px; min-height: 38px; padding: 4px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.lang__btn[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); }
+@media (max-width: 760px) { .lang__btn { min-height: 38px; } }
+
+.brand__short { display: none; }
+@media (max-width: 480px) { .brand__full { display: none; } .brand__short { display: inline; } .brand { padding-right: 12px; } }

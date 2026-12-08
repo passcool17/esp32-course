@@ -80,3 +80,10 @@
 .pin { cursor: pointer; } .pin .hit { fill: transparent; } .pin .dot { fill: #c9a24a; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
 .pin:hover .dot { fill: var(--sun); } .pin.is-sel .dot { fill: var(--sun); r: 9; } .pin.is-sel .hit { fill: rgba(255, 201, 60, .35); }
 @media (prefers-reduced-motion: reduce) { .servo-arm { transition: none; } }
+
+@media (max-width: 440px) {
+  .bench-bar__row { flex-wrap: wrap; row-gap: 8px; }
+  .bench-bar__row .bench-run { margin-left: auto; }
+  .bench-bar .bench-status { padding-right: 0; }
+  .bench-bar .bench-badge { top: 8px; right: 8px; }
+}

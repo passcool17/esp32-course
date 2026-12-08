@@ -222,7 +222,7 @@
   "compare.r4.usb": "Micro-USB + USB-C",
   "footer.brand": "ESP32-S3 Course · PC17",
   "footer.text": "The 3D board is built by code in your browser: shapes, traces and markings are drawn procedurally — no copied 3D files or photos.",
-  "footer.preview": "v1 · English (français later)",
+  "footer.preview": "v1 · bilingual EN / FR",
   "footer.top": "Back to top",
   "footer.three": "3D: three.js (MIT licence)",
   "part.module.name": "ESP32-S3 module (WROOM-1)",
@@ -269,5 +269,15 @@
   "quiz.q8.text": "Find the 3.3 V regulator (LDO).",
   "quiz.count": "8",
   "hero.toggle": "Show or hide the introduction",
-  "nav.bench": "Bench"
+  "nav.bench": "Bench",
+  "nav.sections": "Sections",
+  "lang.group": "Language",
+  "hero.stage": "Interactive 3D model of the ESP32-S3 board",
+  "view.controls": "View controls",
+  "footer.nav": "Footer",
+  "cmt.Needs the Adafruit NeoPixel library (add it in Wokwi's Library Manager).": "Needs the Adafruit NeoPixel library (add it in Wokwi's Library Manager).",
+  "cmt.GPIO38 on the official v1.1 board; many N16R8 clones use GPIO48.": "GPIO38 on the official v1.1 board; many N16R8 clones use GPIO48.",
+  "cmt.teal": "teal",
+  "cmt.orange": "orange",
+  "nav.brand.short": "ESP32-S3"
 }

@@ -8,7 +8,6 @@
   <title>ESP32-S3 Course — PC17</title>
   <link rel="icon" href="assets/pc17-logo.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="strings/en.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
   <link rel="stylesheet" href="css/bench.css">
@@ -20,9 +19,9 @@
   <header class="topbar" id="top">
     <a class="brand pill" href="#hero">
       <img src="assets/pc17-logo.svg" alt="" width="26" height="26">
-      <span data-t="nav.brand">ESP32-S3 Course</span>
+      <span class="brand__full" data-t="nav.brand">ESP32-S3 Course</span><span class="brand__short" data-t="nav.brand.short">ESP32-S3 Course</span>
     </a>
-    <nav class="nav pill" aria-label="Sections" id="nav">
+    <nav class="nav pill" data-t-aria="nav.sections" aria-label="Sections" id="nav">
       <a href="#hero" data-t="nav.board">Board</a>
       <a href="#course" data-t="nav.course">Course</a>
       <a href="#missions" data-t="nav.missions">Missions</a>
@@ -31,13 +30,19 @@
       <a href="#quiz" data-t="nav.quiz">Quiz</a>
       <a href="#compare" data-t="nav.compare">Compare</a>
     </nav>
+    <div class="topbar__right">
+    <div class="lang pill" id="lang-toggle" role="group" data-t-aria="lang.group" aria-label="Language">
+      <button type="button" class="lang__btn" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang__btn" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
     <button class="menu-btn pill" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav">
       <span class="menu-btn__icon" aria-hidden="true"></span><span data-t="nav.menu">Menu</span>
     </button>
+    </div>
   </header>
 
   <!-- HERO / 3D STAGE -->
-  <section class="stage" id="hero" aria-label="Interactive 3D model of the ESP32-S3 board">
+  <section class="stage" id="hero" data-t-aria="hero.stage" aria-label="Interactive 3D model of the ESP32-S3 board">
     <div class="stage__bg" aria-hidden="true"></div>
     <div class="viewer" id="viewer"></div>
     <div class="markers" id="markers" hidden></div>
@@ -55,7 +60,7 @@
     </div>
 
     <aside class="panel card partcard" id="partcard" hidden aria-live="polite">
-      <button class="panel__close" type="button" data-action="close-part" aria-label="Close">×</button>
+      <button class="panel__close" type="button" data-action="close-part" data-t-aria="partcard.close" aria-label="Close">×</button>
       <h2 class="panel__title" id="partcard-title"></h2>
       <p id="partcard-desc"></p>
     </aside>
@@ -79,7 +84,7 @@
       <p class="kicker" data-t="asm.title">Take it apart, put it back</p>
       <p class="asmpanel__progress" id="asm-progress"></p>
       <p class="asmpanel__msg" id="asm-msg" data-t="asm.intro"></p>
-      <div class="tray" id="tray" role="list" aria-label="Parts tray"></div>
+      <div class="tray" id="tray" role="list" data-t-aria="asm.tray" aria-label="Parts tray"></div>
       <div class="panel__actions">
         <button class="btn btn--paper btn--sm" type="button" data-action="asm-reset" data-t="asm.reset">Take apart again</button>
         <button class="btn btn--ghost btn--sm" type="button" data-action="asm-exit" data-t="asm.exit">Exit</button>
@@ -90,8 +95,8 @@
     <p class="hint" id="hint" data-t="hero.hint.desktop">Drag to rotate · scroll to zoom</p>
 
     <div class="dock" id="dock">
-      <div class="toolbar pill" role="toolbar" aria-label="View controls">
-        <div class="seg" role="group" aria-label="Camera view">
+      <div class="toolbar pill" role="toolbar" data-t-aria="view.controls" aria-label="View controls">
+        <div class="seg" role="group" data-t-aria="view.group" aria-label="Camera view">
           <button type="button" class="seg__btn" data-view="iso" aria-pressed="true" data-t="view.iso">3/4</button>
           <button type="button" class="seg__btn" data-view="top" aria-pressed="false" data-t="view.top">Top</button>
           <button type="button" class="seg__btn" data-view="bottom" aria-pressed="false" data-t="view.bottom">Bottom</button>
@@ -163,7 +168,7 @@
             <p class="bench-label" data-bt="bench.palette"></p>
             <div class="bench-palette__list" id="bench-palette-list"></div>
           </div>
-          <div class="bench-board"><svg id="bench-svg" class="bench-svg" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Wiring bench"></svg></div>
+          <div class="bench-board"><svg id="bench-svg" class="bench-svg" xmlns="http://www.w3.org/2000/svg" role="application" data-bt-aria="bench.svg" aria-label="Wiring bench"></svg></div>
           <div class="bench-bar" id="bench-bar">
             <p class="bench-status" id="bench-status" aria-live="polite"></p>
             <div class="bench-bar__row">
@@ -299,7 +304,7 @@
           <p class="muted" data-t="footer.text"></p>
         </div>
       </div>
-      <nav class="footer__nav" aria-label="Footer">
+      <nav class="footer__nav" data-t-aria="footer.nav" aria-label="Footer">
         <a href="#hero" data-t="nav.board"></a>
         <a href="#course" data-t="nav.course"></a>
         <a href="#missions" data-t="nav.missions"></a>

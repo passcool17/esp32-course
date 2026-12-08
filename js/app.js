@@ -1,5 +1,6 @@
 // Page logic: strings (separate file), sections, quiz and assembly wiring.
-const LANG = 'en';
+import { getLang, setLang, onLangChange } from './i18n.js';
+let LANG = getLang();
 let S = {};
 const t = (key, vars) => {
   let s = S[key] ?? key;
@@ -12,6 +13,8 @@ async function loadStrings() {
   S = await r.json();
   document.documentElement.lang = LANG;
   document.title = t('meta.title');
+  const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t('meta.description'));
+  document.querySelectorAll('#lang-toggle [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
 }
@@ -79,7 +82,19 @@ void loop() {
 }` },
 ];
 
+// Code comments are English in the code; French comes from strings keys "cmt.<exact comment text>".
+const localizeCode = (code) => code.replace(/\/\/([^\n]*)/g, (m, c) => { const k = 'cmt.' + c.trim(); return LANG !== 'en' && S[k] ? m.replace(c.trim(), S[k]) : m; });
+
+// Dynamic messages remember their key so they can be re-translated on a language switch.
+function setMsg(el, key, refs = {}) {
+  el.dataset.msgKey = key; el.dataset.msgRefs = JSON.stringify(refs);
+  const vars = {}; for (const [k, v] of Object.entries(refs)) vars[k] = typeof v === 'string' && v.startsWith('part.') ? t(v) : v;
+  el.textContent = key ? t(key, vars) : '';
+}
+function refreshMsg(el) { if (el && el.dataset.msgKey !== undefined) setMsg(el, el.dataset.msgKey, JSON.parse(el.dataset.msgRefs || '{}')); }
+
 function buildSections() {
+  document.querySelectorAll('#start-cards, #months, #mission-grid, #stats, #parts-list, #cmp tbody').forEach((c) => c.replaceChildren());
   // start cards
   const sc = document.getElementById('start-cards');
   const links = ['#hero', '#quiz', '#quiz', '#missions'];
@@ -127,13 +142,14 @@ function buildSections() {
     a.querySelector('h3').textContent = t(`mission.${m.n}.title`);
     a.querySelector('.goal').textContent = t(`mission.${m.n}.goal`);
     a.querySelector('.wiring').textContent = t(`mission.${m.n}.wiring`);
-    a.querySelector('code').textContent = m.code;
+    const code = localizeCode(m.code);
+    a.querySelector('code').textContent = code;
     const open = a.querySelector('.mission__foot a');
     open.href = m.url; open.textContent = t('missions.open') + ' ↗';
     const cp = a.querySelector('[data-copy]');
     cp.textContent = t('missions.copy');
     cp.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(m.code); cp.textContent = t('missions.copied'); }
+      try { await navigator.clipboard.writeText(code); cp.textContent = t('missions.copied'); }
       catch { const r = document.createRange(); r.selectNodeContents(a.querySelector('code')); getSelection().removeAllRanges(); getSelection().addRange(r); }
       setTimeout(() => (cp.textContent = t('missions.copy')), 1600);
     });
@@ -182,7 +198,7 @@ function buildSections() {
     tb.appendChild(tr);
   }
   document.getElementById('quiz-count').textContent = t('practice.find.count', { n: t('quiz.count') });
-  if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = t('hero.hint.touch');
+  document.getElementById('hint').textContent = t(matchMedia('(pointer: coarse)').matches ? 'hero.hint.touch' : 'hero.hint.desktop');
 }
 
 // ---------- menu ----------
@@ -214,7 +230,9 @@ function setup3D(scene, REMOVABLE) {
     quizpanel.hidden = which !== 'quiz';
     asmpanel.hidden = which !== 'assemble';
   }
+  let partShown = null;
   function showPart(id) {
+    partShown = id || null;
     if (!id) { scene.clearHighlight(); if (scene.mode === 'explore') showPanel('info'); return; }
     scene.setHighlight(id);
     $('partcard-title').textContent = t('part.' + id + '.name');
@@ -245,7 +263,7 @@ function setup3D(scene, REMOVABLE) {
     const n = quiz.i + 1;
     $('quiz-progress').textContent = t('quiz.progress', { n, total: QN });
     $('quiz-question').textContent = t(`quiz.q${n}.text`);
-    fb.textContent = ''; fb.className = 'quizpanel__feedback';
+    setMsg(fb, ''); fb.className = 'quizpanel__feedback';
     quiz.tries = 0; quiz.hinted = false; quiz.answered = false;
     $('quiz-actions').hidden = false; $('quiz-done').hidden = true;
     scene.clearHighlight();
@@ -262,7 +280,7 @@ function setup3D(scene, REMOVABLE) {
     if (quiz.i >= QN) {
       $('quiz-progress').textContent = '';
       $('quiz-question').textContent = t('quiz.done.title');
-      fb.textContent = t('quiz.done.score', { score: quiz.score, total: QN });
+      setMsg(fb, 'quiz.done.score', { score: quiz.score, total: QN });
       $('quiz-actions').hidden = true; $('quiz-done').hidden = false;
       scene.clearHighlight();
       return;
@@ -271,7 +289,7 @@ function setup3D(scene, REMOVABLE) {
   }
   function nextButton() {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn btn--teal btn--sm'; b.textContent = t('quiz.next') + ' →';
+    b.type = 'button'; b.className = 'btn btn--teal btn--sm'; b.dataset.tNext = '1'; b.textContent = t('quiz.next') + ' →';
     b.addEventListener('click', quizAdvance);
     return b;
   }
@@ -282,14 +300,14 @@ function setup3D(scene, REMOVABLE) {
     if (part === target) {
       quiz.answered = true;
       if (quiz.tries === 0 && !quiz.hinted) quiz.score++;
-      fb.textContent = t('quiz.correct', { part: t('part.' + target + '.name') }); fb.className = 'quizpanel__feedback is-ok';
+      setMsg(fb, 'quiz.correct', { part: 'part.' + target + '.name' }); fb.className = 'quizpanel__feedback is-ok';
       scene.setHighlight(target, '#2f9e62');
       $('quiz-actions').hidden = false;
       [...$('quiz-actions').querySelectorAll('[data-next]')].forEach((x) => x.remove());
       const nb = nextButton(); nb.dataset.next = '1'; $('quiz-actions').prepend(nb);
     } else {
       quiz.tries++;
-      fb.textContent = t('quiz.wrong', { part: name }); fb.className = 'quizpanel__feedback is-bad';
+      setMsg(fb, 'quiz.wrong', { part: 'part.' + part + '.name' }); fb.className = 'quizpanel__feedback is-bad';
     }
   }
   function endQuiz() {
@@ -311,7 +329,7 @@ function setup3D(scene, REMOVABLE) {
         if (scene.placed.has(id)) return;
         asm.selected = asm.selected === id ? null : id;
         tray.querySelectorAll('.tray__item').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tray === asm.selected)));
-        $('asm-msg').textContent = asm.selected ? t('asm.selected', { part: t('part.' + asm.selected + '.name') }) : t('asm.intro');
+        if (asm.selected) setMsg($('asm-msg'), 'asm.selected', { part: 'part.' + asm.selected + '.name' }); else setMsg($('asm-msg'), 'asm.intro');
       });
       tray.appendChild(b);
     }
@@ -329,7 +347,7 @@ function setup3D(scene, REMOVABLE) {
     scene.startAssembly();
     asm.selected = null;
     buildTray(); asmProgress();
-    $('asm-msg').textContent = t('asm.intro');
+    setMsg($('asm-msg'), 'asm.intro');
     showPanel('assemble'); scrollToHero();
     scene.setView('iso');
     setPressed('asm-start', true); setPressed('quiz-start', false);
@@ -343,25 +361,37 @@ function setup3D(scene, REMOVABLE) {
     const fpId = hit.footprint || (hit.part && hit.part !== 'pcb' && !scene.placed.has(hit.part) ? hit.part : null);
     if (!asm.selected) {
       if (hit.part && scene.placed.has(hit.part) && hit.part !== 'pcb') return;
-      $('asm-msg').textContent = t('asm.intro');
+      setMsg($('asm-msg'), 'asm.intro');
       return;
     }
     if (!fpId) return;
     if (fpId === asm.selected) {
       scene.placePart(fpId);
-      $('asm-msg').textContent = t('asm.placed', { part: t('part.' + fpId + '.name') });
+      setMsg($('asm-msg'), 'asm.placed', { part: 'part.' + fpId + '.name' });
       asm.selected = null;
       asmProgress();
-      if (scene.placed.size === REMOVABLE.length) $('asm-msg').textContent = t('asm.done');
+      if (scene.placed.size === REMOVABLE.length) setMsg($('asm-msg'), 'asm.done');
     } else {
       scene.flashFootprint(fpId, '#e0402e');
-      $('asm-msg').textContent = t('asm.wrong', { part: t('part.' + asm.selected + '.name') });
+      setMsg($('asm-msg'), 'asm.wrong', { part: 'part.' + asm.selected + '.name' });
     }
   }
   function setPressed(action, on) {
     document.querySelectorAll(`[data-action="${action}"]`).forEach((b) => b.setAttribute('aria-pressed', String(on)));
   }
 
+  threeD = { relabel() {
+    if (scene.markerEls) for (const [id, el] of Object.entries(scene.markerEls)) el.textContent = t('part.' + id + '.name');
+    if (partShown) { $('partcard-title').textContent = t('part.' + partShown + '.name'); $('partcard-desc').textContent = t('part.' + partShown + '.desc'); }
+    refreshMsg(fb); refreshMsg($('asm-msg'));
+    document.querySelectorAll('#tray [data-tray]').forEach((b) => { b.textContent = t('part.' + b.dataset.tray + '.name'); });
+    document.querySelectorAll('[data-t-next]').forEach((b) => { b.textContent = t('quiz.next') + ' →'; });
+    if (scene.mode === 'quiz') {
+      if (quiz.i >= QN) { $('quiz-progress').textContent = ''; $('quiz-question').textContent = t('quiz.done.title'); }
+      else { const n = quiz.i + 1; $('quiz-progress').textContent = t('quiz.progress', { n, total: QN }); $('quiz-question').textContent = t(`quiz.q${n}.text`); }
+    }
+    asmProgress();
+  } };
   scene.hooks.onPartPick = (id) => { if (scene.mode === 'explore') showPart(id); };
   scene.hooks.onQuizPick = quizPick;
   scene.hooks.onAssembleTap = assembleTap;
@@ -378,14 +408,14 @@ function setup3D(scene, REMOVABLE) {
         if (quiz.answered || quiz.i >= QN) return;
         quiz.hinted = true;
         scene.setHighlight(t(`quiz.q${quiz.i + 1}.part`));
-        fb.textContent = t('quiz.hintShown'); fb.className = 'quizpanel__feedback';
+        setMsg(fb, 'quiz.hintShown'); fb.className = 'quizpanel__feedback';
       }
       if (act === 'quiz-skip') {
         if (quiz.answered || quiz.i >= QN) return;
         quiz.answered = true;
         const target = t(`quiz.q${quiz.i + 1}.part`);
         scene.setHighlight(target);
-        fb.textContent = t('quiz.skipped', { part: t('part.' + target + '.name') }); fb.className = 'quizpanel__feedback';
+        setMsg(fb, 'quiz.skipped', { part: 'part.' + target + '.name' }); fb.className = 'quizpanel__feedback';
         const nb = nextButton(); nb.dataset.next = '1'; $('quiz-actions').prepend(nb);
       }
       if (act === 'asm-exit') endAssembly();
@@ -402,10 +432,22 @@ function setup3D(scene, REMOVABLE) {
   });
 }
 
+let threeD = null; // { scene } once loaded, for language refresh
+async function applyLang(l) {
+  LANG = l;
+  await loadStrings();
+  buildSections();
+  if (threeD) threeD.relabel();
+}
+function setupLangToggle() {
+  document.getElementById('lang-toggle')?.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
+  onLangChange((l) => { applyLang(l); });
+}
 async function main() {
   await loadStrings();
   buildSections();
   setupMenu();
+  setupLangToggle();
   const loader = document.getElementById('loader');
   try {
     const mod = await import('./scene3d.js');
